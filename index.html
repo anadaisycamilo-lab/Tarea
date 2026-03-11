@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Aula Sin Muros</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --ink: #111111;
+  --paper: #ffffff;
+  --cream: #f4f4f4;
+  --accent: #c0392b;
+  --green: #1a7a52;
+  --blue: #1a4d8f;
+  --muted: #888888;
+  --line: rgba(0,0,0,0.09);
+  --gold: #b8860b;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--paper); color:var(--ink); font-family:'Nunito',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+.screen { display:none; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.fade { animation:fadeUp .45s ease forwards; }
+
+/* ─── WELCOME ─── */
+#screen-welcome { align-items:center; justify-content:center; padding:48px 24px; position:relative; }
+.grid-bg { position:absolute; inset:0; background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:52px 52px; }
+.welcome-box { position:relative; max-width:540px; width:100%; text-align:center; }
+.welcome-tag { font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--muted); margin-bottom:28px; }
+.welcome-title { font-family:'Cormorant Garamond',serif; font-size:clamp(44px,9vw,76px); line-height:1.05; margin-bottom:6px; }
+.welcome-title em { color:var(--accent); font-style:italic; }
+.welcome-rule { width:48px; height:1px; background:var(--ink); margin:28px auto; }
+.welcome-desc { font-size:13px; line-height:1.85; color:var(--muted); margin-bottom:44px; }
+.name-wrap { display:flex; flex-direction:column; gap:6px; margin-bottom:32px; }
+.name-label { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); text-align:left; }
+.name-input { width:100%; background:none; border:none; border-bottom:2px solid var(--ink); font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--ink); padding:10px 4px; outline:none; text-align:center; transition:border-color .2s; }
+.name-input::placeholder { color:var(--muted); opacity:.4; }
+.name-input:focus { border-color:var(--accent); }
+.btn-main { display:inline-block; background:var(--ink); color:var(--paper); font-family:'Nunito',sans-serif; font-size:11px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; padding:18px 52px; border:none; cursor:pointer; transition:all .2s; }
+.btn-main:hover { background:var(--accent); transform:translateY(-1px); }
+.corner { position:absolute; font-size:9px; letter-spacing:.1em; color:var(--muted); }
+.corner.tl{top:20px;left:24px} .corner.tr{top:20px;right:24px} .corner.bl{bottom:20px;left:24px} .corner.br{bottom:20px;right:24px}
+
+/* ─── MODE SELECT ─── */
+#screen-mode { padding:48px 32px; align-items:center; justify-content:center; }
+.mode-header { text-align:center; margin-bottom:48px; }
+.mode-greeting { font-size:13px; color:var(--muted); margin-bottom:6px; }
+.mode-header h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(26px,4vw,38px); }
+.modes-wrap { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:2px; max-width:980px; width:100%; background:var(--line); }
+.mode-card { background:var(--paper); padding:36px 28px; cursor:pointer; transition:all .2s; position:relative; border:2px solid transparent; }
+.mode-card:hover { background:#f8f8f8; border-color:var(--ink); z-index:1; }
+.mode-n { font-size:9px; letter-spacing:.2em; color:var(--muted); margin-bottom:16px; }
+.mode-icon { font-size:24px; margin-bottom:12px; }
+.mode-name { font-family:'Cormorant Garamond',serif; font-size:19px; margin-bottom:10px; line-height:1.25; }
+.mode-blurb { font-size:11px; line-height:1.7; color:var(--muted); }
+.badge { position:absolute; top:12px; right:12px; font-size:8px; letter-spacing:.1em; text-transform:uppercase; padding:3px 7px; background:#f8f8f8; color:var(--muted); }
+.badge.hot { background:var(--accent); color:#fff; }
+
+/* ─── GAME SHELL ─── */
+#screen-game { flex-direction:row; min-height:100vh; }
+.sidebar { width:230px; flex-shrink:0; background:#f8f8f8; border-right:1px solid var(--line); padding:32px 22px; display:flex; flex-direction:column; gap:24px; }
+.sb-logo { font-family:'Cormorant Garamond',serif; font-size:14px; line-height:1.3; }
+.sb-logo span { display:block; font-family:'Nunito',sans-serif; font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+.sb-section label { display:block; font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.prog-bar { height:2px; background:var(--line); position:relative; margin-bottom:5px; }
+.prog-fill { position:absolute; top:0; left:0; height:100%; background:var(--accent); transition:width .5s ease; }
+.prog-txt { font-size:11px; color:var(--muted); }
+.score-num { font-family:'Cormorant Garamond',serif; font-size:42px; color:var(--green); line-height:1; }
+.badges-wrap { display:flex; flex-wrap:wrap; gap:4px; margin-top:auto; }
+.right-badge { font-size:8px; padding:3px 6px; border:1px solid var(--line); color:var(--muted); letter-spacing:.05em; opacity:.4; transition:all .3s; }
+.right-badge.on { opacity:1; background:var(--green); color:#fff; border-color:var(--green); }
+.game-main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar { padding:16px 36px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
+.topbar-mode { font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+.btn-back { font-family:'Nunito',sans-serif; font-size:10px; letter-spacing:.1em; text-transform:uppercase; background:none; border:1px solid var(--line); padding:7px 14px; cursor:pointer; color:var(--muted); transition:all .2s; }
+.btn-back:hover { border-color:var(--ink); color:var(--ink); }
+.game-body { flex:1; padding:40px 52px; overflow-y:auto; }
+
+/* shared */
+.q-label { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+.q-title { font-family:'Cormorant Garamond',serif; font-size:clamp(18px,2.8vw,26px); line-height:1.35; max-width:640px; margin-bottom:32px; }
+.opts { display:flex; flex-direction:column; gap:3px; max-width:640px; }
+.opt { text-align:left; background:none; border:1px solid var(--line); padding:16px 20px; cursor:pointer; font-family:'Nunito',sans-serif; font-size:12px; line-height:1.55; color:var(--ink); transition:all .15s; display:flex; gap:12px; align-items:flex-start; }
+.opt:hover:not(:disabled) { background:#f8f8f8; border-color:var(--ink); }
+.opt.correct { background:var(--green); color:#fff; border-color:var(--green); }
+.opt.wrong   { background:var(--accent); color:#fff; border-color:var(--accent); opacity:.75; }
+.opt-ltr { font-size:9px; opacity:.5; flex-shrink:0; margin-top:2px; }
+.fb { margin-top:24px; padding:22px 26px; border-left:3px solid; max-width:640px; opacity:0; transform:translateY(8px); transition:all .3s; }
+.fb.show { opacity:1; transform:translateY(0); }
+.fb.pos { border-color:var(--green); background:rgba(43,107,80,.06); }
+.fb.neg { border-color:var(--accent); background:rgba(184,60,32,.06); }
+.fb-lbl { font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:7px; }
+.fb-txt { font-size:12px; line-height:1.75; }
+.btn-next { margin-top:24px; display:inline-block; background:var(--ink); color:var(--paper); font-family:'Nunito',sans-serif; font-size:11px; font-weight:500; letter-spacing:.15em; text-transform:uppercase; padding:14px 32px; border:none; cursor:pointer; transition:all .2s; opacity:0; pointer-events:none; }
+.btn-next.show { opacity:1; pointer-events:all; }
+.btn-next:hover { background:var(--green); }
+
+/* ─── MAP ─── */
+.map-desc { font-size:13px; line-height:1.8; color:var(--muted); max-width:600px; margin-bottom:28px; }
+.hospital-map { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; max-width:640px; margin-bottom:28px; }
+.room { border:1px solid var(--line); padding:22px 18px; cursor:pointer; transition:all .2s; position:relative; background:var(--paper); min-height:100px; display:flex; flex-direction:column; justify-content:space-between; }
+.room:hover:not(.visited) { border-color:var(--ink); background:#f8f8f8; }
+.room.visited { background:var(--green); color:#fff; border-color:var(--green); cursor:default; }
+.room-icon { font-size:18px; margin-bottom:8px; }
+.room-name { font-size:11px; line-height:1.4; font-weight:500; white-space:pre-line; }
+.room-tag { font-size:9px; opacity:.65; letter-spacing:.06em; text-transform:uppercase; margin-top:5px; }
+.room-check { position:absolute; top:7px; right:9px; font-size:11px; }
+.room-panel { max-width:640px; border:1px solid var(--line); padding:28px; margin-bottom:22px; }
+.room-panel-tag { font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+.room-panel-title { font-family:'Cormorant Garamond',serif; font-size:20px; margin-bottom:12px; line-height:1.3; }
+.room-panel-body { font-size:13px; line-height:1.8; color:var(--muted); }
+
+/* ─── DOCUMENT ─── */
+.doc-wrap { max-width:640px; border:1px solid var(--line); background:var(--paper); padding:36px; font-size:13px; line-height:1.95; position:relative; }
+.doc-wrap::before { content:''; position:absolute; top:0; left:36px; bottom:0; width:1px; background:rgba(30,77,114,.1); }
+.doc-header { text-align:center; margin-bottom:24px; border-bottom:1px solid var(--line); padding-bottom:18px; }
+.doc-header h3 { font-family:'Cormorant Garamond',serif; font-size:17px; margin-bottom:4px; }
+.doc-header p { font-size:10px; color:var(--muted); letter-spacing:.1em; }
+.blank { display:inline-block; min-width:120px; border-bottom:1.5px solid var(--ink); padding:0 4px; margin:0 4px; cursor:pointer; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:14px; color:var(--blue); transition:all .2s; text-align:center; vertical-align:baseline; }
+.blank:hover { border-color:var(--accent); }
+.blank.filled { color:var(--green); border-color:var(--green); }
+.blank.wrong-fill { color:var(--accent); border-color:var(--accent); animation:shake .3s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+.word-bank { display:flex; flex-wrap:wrap; gap:5px; margin:20px 0 0; max-width:640px; }
+.word-chip { padding:7px 14px; border:1px solid var(--line); cursor:pointer; font-size:11px; transition:all .2s; background:var(--paper); font-family:'Nunito',sans-serif; }
+.word-chip:hover:not(.used) { border-color:var(--ink); background:#f8f8f8; }
+.word-chip.selected { border-color:var(--accent); background:rgba(184,60,32,.07); color:var(--accent); }
+.word-chip.used { opacity:.3; cursor:default; text-decoration:line-through; }
+
+/* ─── SORT ─── */
+.sort-desc { font-size:13px; line-height:1.8; color:var(--muted); max-width:600px; margin-bottom:24px; }
+.sort-wrap { display:flex; gap:20px; max-width:700px; flex-wrap:wrap; }
+.sort-pool,.sort-target { flex:1; min-width:230px; }
+.sort-col-label { font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+.sort-items { display:flex; flex-direction:column; gap:3px; min-height:260px; }
+.sort-item { padding:14px 16px; border:1px solid var(--line); cursor:pointer; font-size:11px; line-height:1.5; background:var(--paper); transition:all .15s; user-select:none; display:flex; gap:10px; align-items:flex-start; }
+.sort-item:hover { border-color:var(--ink); background:#f8f8f8; }
+.sort-item.sel-item { border-color:var(--accent); background:rgba(184,60,32,.06); }
+.sort-slot { min-height:54px; padding:12px 16px; border:1px dashed var(--line); font-size:11px; color:var(--muted); display:flex; align-items:flex-start; transition:all .2s; gap:10px; }
+.sort-slot.filled { border-style:solid; border-color:var(--line); color:var(--ink); }
+.sort-slot:hover:not(.filled) { border-color:var(--accent); background:rgba(184,60,32,.03); cursor:pointer; }
+.slot-num { font-size:9px; letter-spacing:.1em; opacity:.45; flex-shrink:0; padding-top:1px; }
+
+/* ─── TRIAL ─── */
+.trial-desc { font-size:13px; line-height:1.8; color:var(--muted); max-width:620px; margin-bottom:24px; }
+.trial-statement { max-width:620px; border:2px solid var(--ink); padding:28px; margin-bottom:24px; }
+.trial-stmt-tag { font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.trial-stmt-text { font-family:'Cormorant Garamond',serif; font-size:18px; line-height:1.45; font-style:italic; }
+.trial-zones { display:flex; gap:10px; max-width:620px; margin-bottom:18px; }
+.trial-zone { flex:1; min-height:130px; border:1.5px dashed var(--line); padding:14px; transition:all .2s; display:flex; flex-direction:column; }
+.trial-zone:hover { border-color:var(--gold); background:rgba(196,154,42,.04); cursor:pointer; }
+.trial-zone-lbl { font-size:9px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; display:flex; align-items:center; gap:5px; }
+.arg-card { padding:9px 12px; border:1px solid var(--line); font-size:11px; line-height:1.5; background:var(--paper); cursor:pointer; transition:all .2s; user-select:none; margin-bottom:5px; }
+.arg-card:hover:not(.placed) { border-color:var(--ink); }
+.arg-card.sel-arg { border-color:var(--accent); background:rgba(184,60,32,.07); }
+.arg-card.placed-r { background:var(--green); color:#fff; border-color:var(--green); cursor:default; }
+.arg-card.placed-a { background:var(--accent); color:#fff; border-color:var(--accent); cursor:default; }
+.trial-pool { display:flex; flex-wrap:wrap; gap:5px; max-width:620px; }
+
+/* ─── RESULTS ─── */
+#screen-results { align-items:center; justify-content:center; padding:60px 32px; position:relative; }
+.res-content { max-width:560px; text-align:center; position:relative; }
+.res-score { font-family:'Cormorant Garamond',serif; font-size:clamp(70px,13vw,108px); line-height:1; color:var(--green); margin-bottom:4px; }
+.res-lbl { font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--muted); margin-bottom:32px; }
+.res-name { font-family:'Cormorant Garamond',serif; font-size:14px; font-style:italic; color:var(--muted); margin-bottom:8px; }
+.res-title { font-family:'Cormorant Garamond',serif; font-size:28px; margin-bottom:12px; line-height:1.2; }
+.res-desc { font-size:12px; line-height:1.85; color:var(--muted); margin-bottom:32px; }
+.res-rights { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin-bottom:36px; }
+.res-right { font-size:9px; letter-spacing:.1em; padding:4px 11px; border:1px solid var(--green); color:var(--green); text-transform:uppercase; }
+.res-btns { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.btn-sec { font-family:'Nunito',sans-serif; font-size:10px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; padding:13px 26px; border:1px solid var(--ink); background:none; cursor:pointer; color:var(--ink); transition:all .2s; }
+.btn-sec:hover { background:#f8f8f8; }
+
+/* TOAST */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(14px); background:var(--ink); color:var(--paper); font-size:11px; letter-spacing:.04em; padding:11px 22px; opacity:0; transition:all .3s; z-index:999; white-space:nowrap; pointer-events:none; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+@media(max-width:768px){
+  #screen-game{flex-direction:column}
+  .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--line)}
+  .game-body{padding:28px 18px}
+  .hospital-map{grid-template-columns:repeat(2,1fr)}
+  .sort-wrap,.trial-zones{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- WELCOME -->
+<section class="screen active" id="screen-welcome">
+  <div class="grid-bg"></div>
+  <span class="corner tl">PEDAGOGÍA HOSPITALARIA</span>
+  <span class="corner tr">EDU · JUEGO</span>
+  <span class="corner bl">DERECHOS DEL NIÑO</span>
+  <span class="corner br">v 2.0</span>
+  <div class="welcome-box fade">
+    <p class="welcome-tag">Formación Docente · Inclusión Hospitalaria</p>
+    <h1 class="welcome-title">El Aula<br><em>Sin Muros</em></h1>
+    <div class="welcome-rule"></div>
+    <p class="welcome-desc">Un juego formativo donde explorarás, decidirás y construirás para garantizar los derechos de cada niño hospitalizado.</p>
+    <div class="name-wrap">
+      <span class="name-label">¿Cuál es tu nombre?</span>
+      <input class="name-input" id="player-name" type="text" placeholder="Tu nombre aquí" maxlength="40" autocomplete="off">
+    </div>
+    <button class="btn-main" onclick="enterGame()">INGRESAR AL AULA →</button>
+  </div>
+</section>
+
+<!-- MODE SELECT -->
+<section class="screen" id="screen-mode">
+  <div class="mode-header fade">
+    <p class="mode-greeting" id="mode-greeting">Bienvenido/a —</p>
+    <h2>¿Qué misión tomarás hoy?</h2>
+  </div>
+  <div class="modes-wrap fade">
+    <div class="mode-card" onclick="startMode('map')">
+      <div class="mode-n">MISIÓN 01</div>
+      <div class="mode-icon">🏥</div>
+      <div class="mode-name">Recorre el Hospital</div>
+      <p class="mode-blurb">Navega por distintas salas y enfrenta decisiones pedagógicas reales en cada habitación. Cada espacio esconde un derecho.</p>
+      <span class="badge">Exploración</span>
+    </div>
+    <div class="mode-card" onclick="startMode('document')">
+      <div class="mode-n">MISIÓN 02</div>
+      <div class="mode-icon">📄</div>
+      <div class="mode-name">Redacta el Expediente</div>
+      <p class="mode-blurb">Completa una carta pedagógica real eligiendo las palabras correctas. ¿Dominas el lenguaje de los derechos?</p>
+      <span class="badge hot">Creativo</span>
+    </div>
+    <div class="mode-card" onclick="startMode('sort')">
+      <div class="mode-n">MISIÓN 03</div>
+      <div class="mode-icon">🗂️</div>
+      <div class="mode-name">Construye el Protocolo</div>
+      <p class="mode-blurb">Ordena los pasos del protocolo de reintegración escolar. El orden importa: un solo paso mal ubicado cambia el resultado.</p>
+      <span class="badge">Secuencias</span>
+    </div>
+    <div class="mode-card" onclick="startMode('trial')">
+      <div class="mode-n">MISIÓN 04</div>
+      <div class="mode-icon">⚖️</div>
+      <div class="mode-name">El Juicio de Derechos</div>
+      <p class="mode-blurb">Lee una afirmación sobre pedagogía hospitalaria y clasifica los argumentos: ¿cuáles la refutan? ¿cuáles la apoyan?</p>
+      <span class="badge hot">Análisis</span>
+    </div>
+  </div>
+</section>
+
+<!-- GAME SHELL -->
+<section class="screen" id="screen-game">
+  <aside class="sidebar">
+    <div class="sb-logo"><span>jugando</span>El Aula Sin Muros</div>
+    <div class="sb-section">
+      <label>Progreso</label>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="prog-txt" id="prog-txt">0 / 0</span>
+    </div>
+    <div class="sb-section">
+      <label>Puntuación</label>
+      <div class="score-num" id="score-num">0</div>
+    </div>
+    <div class="sb-section" style="margin-top:auto">
+      <label>Derechos explorados</label>
+      <div class="badges-wrap">
+        <span class="right-badge" data-r="educacion">Educación</span>
+        <span class="right-badge" data-r="salud">Salud</span>
+        <span class="right-badge" data-r="participacion">Participación</span>
+        <span class="right-badge" data-r="identidad">Identidad</span>
+        <span class="right-badge" data-r="juego">Juego</span>
+        <span class="right-badge" data-r="familia">Familia</span>
+        <span class="right-badge" data-r="informacion">Información</span>
+        <span class="right-badge" data-r="nd">No discriminación</span>
+      </div>
+    </div>
+  </aside>
+  <div class="game-main">
+    <div class="topbar">
+      <span class="topbar-mode" id="topbar-mode">—</span>
+      <button class="btn-back" onclick="show('screen-mode')">← Menú</button>
+    </div>
+    <div class="game-body" id="game-body"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="screen" id="screen-results">
+  <div class="grid-bg" style="opacity:.2"></div>
+  <div class="res-content fade" id="res-content"></div>
+</section>
+
+<script>
+let G = {
+  name:'', mode:null, score:0, total:0,
+  rights:new Set(),
+  roomsVisited:new Set(), activeRoom:null,
+  blanks:{}, selectedWord:null,
+  slots:[], pool:[], selectedPoolItem:null,
+  trialIdx:0, trialPlaced:null, trialDone:false, selectedArg:null
+};
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function enterGame(){
+  const n=document.getElementById('player-name').value.trim();
+  if(!n){showToast('Por favor escribe tu nombre para continuar');return;}
+  G.name=n;
+  document.getElementById('mode-greeting').textContent=`Bienvenido/a, ${n} —`;
+  show('screen-mode');
+}
+
+function unlockRight(tag){
+  if(!tag||G.rights.has(tag))return;
+  G.rights.add(tag);
+  const el=document.querySelector(`.right-badge[data-r="${tag}"]`);
+  if(el){el.classList.add('on');showToast(`Derecho desbloqueado: ${el.textContent}`);}
+}
+
+function addScore(pts){
+  G.score=Math.max(0,G.score+pts);
+  document.getElementById('score-num').textContent=G.score;
+}
+
+function setProgress(cur,tot){
+  G.total=tot;
+  const pct=tot>0?(cur/tot)*100:0;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=cur+' / '+tot;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function startMode(mode){
+  G.mode=mode; G.score=0; G.rights=new Set();
+  document.querySelectorAll('.right-badge').forEach(b=>b.classList.remove('on'));
+  document.getElementById('score-num').textContent='0';
+  const labels={map:'MISIÓN 01 · RECORRE EL HOSPITAL',document:'MISIÓN 02 · REDACTA EL EXPEDIENTE',sort:'MISIÓN 03 · CONSTRUYE EL PROTOCOLO',trial:'MISIÓN 04 · EL JUICIO DE DERECHOS'};
+  document.getElementById('topbar-mode').textContent=labels[mode];
+  show('screen-game');
+  if(mode==='map') initMap();
+  else if(mode==='document') initDocument();
+  else if(mode==='sort') initSort();
+  else if(mode==='trial') initTrial();
+}
+
+/* ━━━━ MISIÓN 1: MAPA ━━━━ */
+const rooms=[
+  {id:'oncologia',icon:'🩺',name:'Unidad de\nOncología',tag:'Derecho a la educación',
+   scenario:'Sebastián, 10 años, lleva 6 semanas en tratamiento de quimioterapia. Pasa los días en su habitación sin actividad académica. Su escuela "lo espera para cuando mejore".',
+   question:'¿Qué acción es prioritaria como docente hospitalario/a?',
+   opts:[
+    {t:'Esperar a que el equipo médico dé el alta pedagógica para iniciar cualquier actividad.',ok:false,fb:'Esperar sin actuar vulnera el derecho a la educación. La pedagogía hospitalaria no requiere alta médica para comenzar: debe adaptarse al estado diario del niño.'},
+    {t:'Visitar a Sebastián, conocer sus intereses y diseñar actividades flexibles adaptadas a su estado en cada sesión.',ok:true,fb:'¡Correcto! La intervención pedagógica en oncología requiere flexibilidad y sensibilidad. La actividad educativa adaptada es un derecho y un aporte a su recuperación.',right:'educacion'},
+    {t:'Pedir a la familia que compre libros de texto para que Sebastián estudie solo cuando se sienta bien.',ok:false,fb:'Esta opción transfiere la responsabilidad pedagógica a la familia y no garantiza el acompañamiento docente que el niño requiere.'}
+   ]},
+  {id:'urgencias',icon:'🚨',name:'Urgencias\nPediátricas',tag:'Derecho a la no discriminación',
+   scenario:'Amara, 7 años, llegó de urgencia. Es de origen africano y no habla español. El personal no sabe cómo comunicarse con ella. Nadie le explica qué está pasando.',
+   question:'Desde tu rol pedagógico, ¿cómo actúas para garantizar sus derechos?',
+   opts:[
+    {t:'Esperar a que llegue un intérprete oficial antes de intervenir pedagógicamente.',ok:false,fb:'La espera pasiva deja a Amara en incertidumbre y miedo. El docente puede actuar con recursos alternativos mientras se gestiona el apoyo lingüístico.'},
+    {t:'Usar recursos visuales, dibujos y expresión corporal, y gestionar mediación intercultural para que Amara comprenda su situación.',ok:true,fb:'¡Excelente! La creatividad al servicio de la inclusión es clave. El derecho a no ser discriminado incluye el acceso a información en condiciones de igualdad.',right:'nd'},
+    {t:'Concentrarse en los otros niños y pedir a la familia de Amara que se encargue de explicarle.',ok:false,fb:'Esta respuesta reproduce la discriminación por omisión. Amara tiene los mismos derechos que cualquier niño hospitalizado.'}
+   ]},
+  {id:'rehabilitacion',icon:'🏃',name:'Rehabilitación\nInfantil',tag:'Derecho al juego',
+   scenario:'La sala de rehabilitación tiene niños en proceso de recuperación motriz. El tiempo entre sesiones queda vacío y los niños se aburren y angustian.',
+   question:'¿Qué propuesta pedagógica diseñarías para este contexto?',
+   opts:[
+    {t:'Llevar libros de texto para que los niños avancen en materias durante el tiempo libre.',ok:false,fb:'Los libros de texto en este contexto pueden generar más ansiedad que aprendizaje. Este espacio pide integrar el juego como metodología.'},
+    {t:'Proponer actividades lúdicas terapéuticas que integren movimiento adaptado, creatividad y trabajo colaborativo.',ok:true,fb:'¡Muy bien! El juego es un derecho (Art. 31 CDN) y una herramienta terapéutica. Las actividades lúdicas adaptadas contribuyen a la rehabilitación y al bienestar emocional.',right:'juego'},
+    {t:'Dejar que los niños usen libremente dispositivos electrónicos durante ese tiempo.',ok:false,fb:'El acceso libre a pantallas no garantiza el derecho al juego en sentido pleno ni el acompañamiento pedagógico necesario.'}
+   ]},
+  {id:'uci',icon:'❤️',name:'UCI\nPediátrica',tag:'Derecho de la familia',
+   scenario:'Los padres de Valentina, 8 años (UCI), están desesperados y no saben cómo apoyar a su hija educativamente. Se sienten excluidos del proceso pedagógico.',
+   question:'¿Cómo integras a la familia en la intervención educativa?',
+   opts:[
+    {t:'Explicarles que en UCI el docente trabaja solo con la niña y ellos deben esperar afuera.',ok:false,fb:'Esta respuesta excluye a la familia y desconoce su rol fundamental como agente educativo clave.'},
+    {t:'Diseñar actividades sencillas para que los padres realicen con Valentina, orientarles pedagógicamente e integrarles al equipo educativo.',ok:true,fb:'¡Exacto! La familia es el primer agente educativo. En la UCI, el docente puede empoderar a los padres con recursos para mantener el vínculo afectivo-educativo.',right:'familia'},
+    {t:'Recomendar a los padres que contraten un tutor particular para cuando salgan del hospital.',ok:false,fb:'Esta respuesta no aborda la situación inmediata. El docente hospitalario debe actuar en el presente, no diferir el apoyo.'}
+   ]},
+  {id:'psiquiatria',icon:'💭',name:'Salud\nMental Infantil',tag:'Derecho a la identidad',
+   scenario:'Marco, 13 años, hospitalizado por una crisis de salud mental. Pide que lo llamen "Marco" en lugar del nombre en su ficha. El personal hospitalario ignora su petición.',
+   question:'¿Cómo actúas como docente hospitalario/a?',
+   opts:[
+    {t:'Usar el nombre que aparece en los documentos oficiales para mantener coherencia institucional.',ok:false,fb:'Ignorar la identidad autopercibida de Marco puede agravar su estado emocional y vulnera su derecho a la identidad. La coherencia institucional no puede estar por encima de la dignidad del niño.'},
+    {t:'Respetar y usar el nombre con el que Marco se identifica, y mediar con el equipo para establecer un protocolo de respeto a su identidad.',ok:true,fb:'¡Correcto! El derecho a la identidad incluye reconocer cómo el niño se comprende a sí mismo. El docente puede ser un aliado crucial, lo que impacta en la recuperación.',right:'identidad'},
+    {t:'Preguntar a los padres cuál nombre prefieren y seguir su indicación.',ok:false,fb:'En este contexto, la decisión corresponde a Marco, no a sus padres. Delegarlo desconoce la autonomía progresiva del adolescente.'}
+   ]},
+  {id:'sala-comun',icon:'🌟',name:'Sala Común\nPediátrica',tag:'Derecho a la información',
+   scenario:'Tres niños en sala común no entienden por qué están hospitalizados ni cuánto estarán. El equipo médico no tiene tiempo de explicarles.',
+   question:'¿Cómo contribuyes al derecho a la información de estos niños?',
+   opts:[
+    {t:'No es tu área de competencia; la información médica es exclusiva de los médicos.',ok:false,fb:'El docente puede mediar la comprensión del contexto hospitalario en términos apropiados a la edad, sin sustituir la información médica.'},
+    {t:'Usar recursos literarios, artísticos y narrativos adaptados a cada edad para ayudar a los niños a comprender su situación hospitalaria, coordinando con el equipo.',ok:true,fb:'¡Muy bien! El Art. 17 CDN incluye recibir información apropiada a la edad. El docente puede ser el mediador que traduce la experiencia en un lenguaje comprensible.',right:'informacion'},
+    {t:'Decirles que todo está bien y que pronto saldrán del hospital para que no se angustien.',ok:false,fb:'Falsear la información vulnera el derecho del niño a conocer su situación en términos adecuados. La honestidad adaptada a la edad es un principio ético fundamental.'}
+   ]}
+];
+
+function initMap(){
+  G.roomsVisited=new Set(); G.activeRoom=null;
+  setProgress(0,rooms.length); renderMap();
+}
+
+function renderMap(){
+  const html=`<div class="fade">
+    <p class="q-label">RECORRE EL HOSPITAL</p>
+    <p class="q-title">Visita cada sala y toma decisiones pedagógicas. Cada habitación esconde un derecho.</p>
+    <p class="map-desc">Has visitado ${G.roomsVisited.size} de ${rooms.length} salas. Selecciona una sala para entrar.</p>
+    <div class="hospital-map">
+      ${rooms.map(r=>`<div class="room ${G.roomsVisited.has(r.id)?'visited':''}" onclick="${G.roomsVisited.has(r.id)?'':'enterRoom(\''+r.id+'\')'}">
+        ${G.roomsVisited.has(r.id)?'<span class="room-check">✓</span>':''}
+        <div class="room-icon">${r.icon}</div>
+        <div><div class="room-name">${r.name}</div><div class="room-tag">${r.tag}</div></div>
+      </div>`).join('')}
+    </div>
+    ${G.roomsVisited.size===rooms.length?`<button class="btn-next show" onclick="showResults()">VER RESULTADOS →</button>`:''}
+  </div>`;
+  document.getElementById('game-body').innerHTML=html;
+}
+
+function enterRoom(id){
+  G.activeRoom=rooms.find(r=>r.id===id);
+  const r=G.activeRoom; const letters=['A','B','C'];
+  const html=`<div class="fade">
+    <button style="background:none;border:none;cursor:pointer;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-bottom:18px;font-family:inherit" onclick="renderMap()">← Volver al mapa</button>
+    <div class="room-panel">
+      <p class="room-panel-tag">${r.icon} ${r.name.replace('\n',' ')}</p>
+      <h3 class="room-panel-title">${r.scenario.split('.')[0]}.</h3>
+      <p class="room-panel-body">${r.scenario}</p>
+    </div>
+    <p class="q-label">DECISIÓN PEDAGÓGICA</p>
+    <p class="q-title">${r.question}</p>
+    <div class="opts">
+      ${r.opts.map((o,i)=>`<button class="opt" id="ropt-${i}" onclick="answerRoom(${i})"><span class="opt-ltr">${letters[i]}</span><span>${o.t}</span></button>`).join('')}
+    </div>
+    <div class="fb" id="rfb"><p class="fb-lbl" id="rfb-lbl"></p><p class="fb-txt" id="rfb-txt"></p></div>
+    <button class="btn-next" id="rbtn-next" onclick="leaveRoom()">CONTINUAR →</button>
+  </div>`;
+  document.getElementById('game-body').innerHTML=html;
+}
+
+function answerRoom(i){
+  const r=G.activeRoom;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const ok=r.opts[i].ok;
+  document.getElementById('ropt-'+i).classList.add(ok?'correct':'wrong');
+  const correctIdx=r.opts.findIndex(o=>o.ok);
+  if(!ok) document.getElementById('ropt-'+correctIdx).classList.add('correct');
+  if(ok){addScore(15);if(r.opts[i].right)unlockRight(r.opts[i].right);}
+  const fb=document.getElementById('rfb');
+  document.getElementById('rfb-lbl').textContent=ok?'✓ DECISIÓN FUNDAMENTADA':'↺ REFLEXIÓN NECESARIA';
+  document.getElementById('rfb-txt').textContent=r.opts[i].fb;
+  fb.className='fb '+(ok?'pos':'neg');
+  setTimeout(()=>fb.classList.add('show'),50);
+  document.getElementById('rbtn-next').classList.add('show');
+}
+
+function leaveRoom(){
+  G.roomsVisited.add(G.activeRoom.id);
+  G.activeRoom=null;
+  setProgress(G.roomsVisited.size,rooms.length);
+  renderMap();
+}
+
+/* ━━━━ MISIÓN 2: DOCUMENTO ━━━━ */
+const docBlanks=[
+  {id:'b1',answer:'continuidad educativa'},
+  {id:'b2',answer:'interdisciplinario'},
+  {id:'b3',answer:'flexible'},
+  {id:'b4',answer:'reintegración'},
+  {id:'b5',answer:'participación'},
+];
+const wordBank=['continuidad educativa','interdisciplinario','flexible','reintegración','participación','discriminación','evaluación sumativa','conductual','aislamiento','terapia'];
+const blankRights={b1:'educacion',b4:'familia',b5:'participacion'};
+
+function initDocument(){
+  G.blanks={};
+  docBlanks.forEach(b=>{G.blanks[b.id]={filled:false,value:''};});
+  G.selectedWord=null;
+  setProgress(0,docBlanks.length);
+  renderDocument();
+}
+
+function blankEl(id,hint){
+  const b=G.blanks[id];
+  return `<span class="blank ${b.filled?'filled':''}" id="${id}" title="${hint}" onclick="fillBlank('${id}')">${b.filled?b.value:'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}</span>`;
+}
+
+function renderDocument(){
+  const usedVals=Object.values(G.blanks).filter(b=>b.filled).map(b=>b.value);
+  const allDone=docBlanks.every(b=>G.blanks[b.id].filled);
+  const html=`<div class="fade">
+    <p class="q-label">COMPLETA LA CARTA PEDAGÓGICA</p>
+    <p class="q-title" style="font-size:18px;margin-bottom:6px">Selecciona una palabra del banco y haz clic en el espacio correspondiente.</p>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:24px">Pasa el cursor sobre cada espacio para ver una pista.</p>
+    <div class="doc-wrap">
+      <div class="doc-header"><h3>INFORME PEDAGÓGICO HOSPITALARIO</h3><p>Área de Pedagogía Hospitalaria · ${G.name}</p></div>
+      <p>El presente informe da cuenta de la intervención educativa realizada con el/la estudiante durante su período de hospitalización, en el marco del principio de ${blankEl('b1','Principio que garantiza que la educación no se interrumpa')} que rige la pedagogía hospitalaria.</p>
+      <p style="margin-top:14px">La intervención ha sido desarrollada mediante un enfoque ${blankEl('b2','Tipo de trabajo que integra distintas disciplinas')}, articulando con el equipo de salud, la familia y la escuela de origen para diseñar un plan educativo centrado en las necesidades del niño/a.</p>
+      <p style="margin-top:14px">El currículo aplicado ha sido ${blankEl('b3','Característica del currículo adaptado al contexto hospitalario')}, respetando los ritmos del/la estudiante y priorizando su derecho a la ${blankEl('b5','Derecho del niño a ser escuchado y a opinar, Art. 12 CDN')} activa en el diseño de las actividades.</p>
+      <p style="margin-top:14px">Se recomienda iniciar un proceso formal de ${blankEl('b4','Proceso de retorno del niño a la escuela de origen')} escolar, coordinando con el establecimiento educacional para garantizar una transición sin rupturas en la trayectoria del/la estudiante.</p>
+      <p style="margin-top:22px;font-size:10px;color:var(--muted)">Docente: ${G.name} · Fecha: ${new Date().toLocaleDateString('es-ES')}</p>
+    </div>
+    <div class="word-bank">${wordBank.map(w=>`<div class="word-chip ${usedVals.includes(w)?'used':''} ${G.selectedWord===w?'selected':''}" onclick="selectWord('${w}')">${w}</div>`).join('')}</div>
+    ${G.selectedWord?`<p style="margin-top:12px;font-size:11px;color:var(--accent)">Seleccionada: "${G.selectedWord}" → haz clic en un espacio</p>`:''}
+    ${allDone?`<div class="fb pos show" style="margin-top:24px"><p class="fb-lbl">✓ DOCUMENTO COMPLETADO</p><p class="fb-txt">Excelente, ${G.name}. Has demostrado dominio del lenguaje pedagógico hospitalario. Cada término refleja una competencia fundamental para garantizar los derechos educativos del niño hospitalizado.</p></div><button class="btn-next show" style="margin-top:18px" onclick="showResults()">VER RESULTADOS →</button>`:''}
+  </div>`;
+  document.getElementById('game-body').innerHTML=html;
+}
+
+function selectWord(w){
+  const usedVals=Object.values(G.blanks).filter(b=>b.filled).map(b=>b.value);
+  if(usedVals.includes(w))return;
+  G.selectedWord=(G.selectedWord===w)?null:w;
+  renderDocument();
+}
+
+function fillBlank(id){
+  if(!G.selectedWord){showToast('Primero selecciona una palabra del banco');return;}
+  if(G.blanks[id].filled)return;
+  const blank=docBlanks.find(b=>b.id===id);
+  if(G.selectedWord===blank.answer){
+    G.blanks[id]={filled:true,value:G.selectedWord};
+    addScore(12);
+    const filled=Object.values(G.blanks).filter(b=>b.filled).length;
+    setProgress(filled,docBlanks.length);
+    if(blankRights[id])unlockRight(blankRights[id]);
+    G.selectedWord=null;
+    showToast('¡Correcto! +12 puntos');
+  } else {
+    addScore(-3);
+    showToast('Esa palabra no encaja aquí. Revisa la pista.');
+    renderDocument();
+    setTimeout(()=>{
+      const el=document.getElementById(id);
+      if(el){el.classList.add('wrong-fill');setTimeout(()=>el.classList.remove('wrong-fill'),400);}
+    },10);
+    return;
+  }
+  renderDocument();
+}
+
+/* ━━━━ MISIÓN 3: ORDENAR ━━━━ */
+const correctOrder=[
+  'Recopilación de información pedagógica: historial, necesidades y avances durante la hospitalización',
+  'Redacción del informe de transición y plan de reintegración personalizado',
+  'Reunión de coordinación con el equipo directivo y docente de la escuela de origen',
+  'Sensibilización del grupo de pares para preparar el retorno del niño al aula',
+  'Acompañamiento durante los primeros días de reintegración y seguimiento posterior'
+];
+
+function initSort(){
+  G.slots=new Array(correctOrder.length).fill(null);
+  G.pool=[...correctOrder].sort(()=>Math.random()-.5);
+  G.selectedPoolItem=null;
+  setProgress(0,correctOrder.length);
+  renderSort();
+}
+
+function renderSort(){
+  const placed=G.slots.filter(s=>s!==null).length;
+  const allPlaced=placed===correctOrder.length;
+  let correctCount=0;
+  if(allPlaced) G.slots.forEach((s,i)=>{if(s===correctOrder[i])correctCount++;});
+  const available=G.pool.filter(p=>!G.slots.includes(p));
+
+  const html=`<div class="fade">
+    <p class="q-label">PROTOCOLO DE REINTEGRACIÓN ESCOLAR</p>
+    <p class="q-title">Ordena los pasos del proceso de reintegración</p>
+    <p class="sort-desc">Un niño está próximo a recibir el alta. Como docente, debes ejecutar el protocolo en el orden correcto. Haz clic en un paso del banco y luego en el slot donde debe ir.</p>
+    <div class="sort-wrap">
+      <div class="sort-pool">
+        <p class="sort-col-label">BANCO DE PASOS</p>
+        <div class="sort-items">
+          ${available.map((p,i)=>`<div class="sort-item ${G.selectedPoolItem===p?'sel-item':''}" onclick="selectPoolItem(${i})"><span style="font-size:9px;opacity:.4;flex-shrink:0">▸</span><span>${p}</span></div>`).join('')}
+          ${available.length===0?`<p style="font-size:11px;color:var(--muted);padding:12px">Todos los pasos colocados</p>`:''}
+        </div>
+      </div>
+      <div class="sort-target">
+        <p class="sort-col-label">ORDEN DEL PROTOCOLO</p>
+        <div class="sort-items">
+          ${G.slots.map((s,i)=>`<div class="sort-slot ${s?'filled':''}" onclick="placeInSlot(${i})">
+            <span class="slot-num">0${i+1}</span>
+            ${s?`<span style="font-size:11px;line-height:1.5">${s}</span>`:`<span style="opacity:.4;font-size:10px">Haz clic para colocar el paso seleccionado</span>`}
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    ${G.selectedPoolItem!==null?`<p style="margin-top:12px;font-size:11px;color:var(--accent)">Seleccionado → haz clic en un slot numerado</p>`:''}
+    ${allPlaced?`<div class="fb ${correctCount>=4?'pos':'neg'} show" style="margin-top:24px;max-width:700px">
+      <p class="fb-lbl">${correctCount>=4?'✓ PROTOCOLO CORRECTO':'↺ REVISA EL ORDEN'}</p>
+      <p class="fb-txt">${correctCount>=4?`¡Excelente, ${G.name}! Ordenaste ${correctCount} de ${correctOrder.length} pasos correctamente. El protocolo bien ejecutado es la diferencia entre un retorno exitoso y el abandono escolar.`:`Ordenaste ${correctCount} de ${correctOrder.length} pasos correctamente. El orden correcto es: diagnóstico → planificación → coordinación institucional → preparación del grupo → seguimiento.`}</p>
+    </div><button class="btn-next show" style="margin-top:18px" onclick="showResults()">VER RESULTADOS →</button>`:''}
+  </div>`;
+  document.getElementById('game-body').innerHTML=html;
+}
+
+function selectPoolItem(i){
+  const available=G.pool.filter(p=>!G.slots.includes(p));
+  const item=available[i];
+  G.selectedPoolItem=(G.selectedPoolItem===item)?null:item;
+  renderSort();
+}
+
+function placeInSlot(idx){
+  if(G.selectedPoolItem===null){showToast('Primero selecciona un paso del banco');return;}
+  if(G.slots[idx]!==null){showToast('Ese espacio ya está ocupado');return;}
+  const item=G.selectedPoolItem;
+  G.slots[idx]=item;
+  G.selectedPoolItem=null;
+  const placed=G.slots.filter(s=>s!==null).length;
+  setProgress(placed,correctOrder.length);
+  if(correctOrder[idx]===item){addScore(10);showToast('¡Posición correcta! +10 puntos');if(idx===correctOrder.length-1)unlockRight('educacion');}
+  else showToast('Paso colocado.');
+  renderSort();
+}
+
+/* ━━━━ MISIÓN 4: JUICIO ━━━━ */
+const trials=[
+  {
+    statement:'"Un niño hospitalizado que no puede asistir a clases pierde el derecho a ser evaluado formalmente por ese período."',
+    instruccion:'Clasifica cada argumento: ¿refuta la afirmación (es FALSA) o la apoya?',
+    args:[
+      {id:'a1',text:'La evaluación formativa puede realizarse mediante portafolio, proyectos y observación pedagógica adaptada al contexto hospitalario.',zona:'refuta'},
+      {id:'a2',text:'El derecho a la educación incluye el reconocimiento del aprendizaje, independientemente del lugar donde ocurra.',zona:'refuta'},
+      {id:'a3',text:'La falta de asistencia no implica falta de aprendizaje; el aula hospitalaria documenta el proceso educativo.',zona:'refuta'},
+      {id:'a4',text:'Sin presencia física en el aula regular, no hay parámetros válidos de comparación para evaluar.',zona:'apoya'},
+    ],
+    correctZone:{refuta:['a1','a2','a3'],apoya:['a4']},
+    feedback:'La afirmación es FALSA. El docente hospitalario tiene herramientas de evaluación alternativas válidas: portafolio, observación, proyectos. El Art. 28 CDN garantiza el derecho a la educación sin excepciones.',
+    right:'educacion'
+  },
+  {
+    statement:'"El docente hospitalario debe priorizar la recuperación curricular sobre el bienestar emocional del niño."',
+    instruccion:'Clasifica cada argumento: ¿refuta la afirmación (es FALSA) o la apoya?',
+    args:[
+      {id:'b1',text:'El bienestar emocional y el aprendizaje no son opuestos; la pedagogía hospitalaria los integra.',zona:'refuta'},
+      {id:'b2',text:'Un niño emocionalmente estable aprende mejor; el bienestar es condición del aprendizaje.',zona:'refuta'},
+      {id:'b3',text:'Forzar el avance curricular en crisis puede generar rechazo escolar y agravar el cuadro clínico.',zona:'refuta'},
+      {id:'b4',text:'Los contenidos curriculares son el mandato institucional y deben cumplirse antes que cualquier otra consideración.',zona:'apoya'},
+    ],
+    correctZone:{refuta:['b1','b2','b3'],apoya:['b4']},
+    feedback:'La afirmación es FALSA. La pedagogía hospitalaria opera bajo el principio de bienestar integral del niño (Art. 3 CDN). El currículo se adapta al estado del niño, no al revés.',
+    right:'salud'
+  }
+];
+
+function initTrial(){
+  G.trialIdx=0; setProgress(0,trials.length); renderTrial();
+}
+
+function renderTrial(){
+  if(G.trialIdx>=trials.length){showResults();return;}
+  const t=trials[G.trialIdx];
+  G.trialPlaced={refuta:[],apoya:[]};
+  G.trialDone=false; G.selectedArg=null;
+  const shuffled=[...t.args].sort(()=>Math.random()-.5);
+  const html=`<div class="fade">
+    <p class="q-label">JUICIO · CASO ${G.trialIdx+1} DE ${trials.length}</p>
+    <p class="q-title">Analiza la afirmación y clasifica los argumentos</p>
+    <p class="trial-desc">${t.instruccion} Haz clic en un argumento y luego en la zona donde colocarlo.</p>
+    <div class="trial-statement">
+      <p class="trial-stmt-tag">AFIRMACIÓN EN CUESTIÓN</p>
+      <p class="trial-stmt-text">${t.statement}</p>
+    </div>
+    <div class="trial-zones">
+      <div class="trial-zone" id="zone-refuta" onclick="dropInZone('refuta')">
+        <div class="trial-zone-lbl">❌ REFUTA — es falsa</div>
+        <div id="zone-refuta-items"></div>
+      </div>
+      <div class="trial-zone" id="zone-apoya" onclick="dropInZone('apoya')">
+        <div class="trial-zone-lbl">⚠️ APOYA — argumento erróneo</div>
+        <div id="zone-apoya-items"></div>
+      </div>
+    </div>
+    <div class="trial-pool" id="trial-pool">
+      ${shuffled.map(a=>`<div class="arg-card" id="arg-${a.id}" onclick="selectArg('${a.id}')">${a.text}</div>`).join('')}
+    </div>
+    <div class="fb" id="trial-fb" style="margin-top:24px;max-width:700px">
+      <p class="fb-lbl" id="trial-fb-lbl"></p><p class="fb-txt" id="trial-fb-txt"></p>
+    </div>
+    <button class="btn-next" id="trial-next" onclick="nextTrial()">${G.trialIdx<trials.length-1?'SIGUIENTE CASO →':'VER RESULTADOS →'}</button>
+  </div>`;
+  document.getElementById('game-body').innerHTML=html;
+}
+
+function selectArg(id){
+  if(G.trialDone)return;
+  const placed=[...G.trialPlaced.refuta,...G.trialPlaced.apoya];
+  if(placed.includes(id))return;
+  G.selectedArg=(G.selectedArg===id)?null:id;
+  document.querySelectorAll('.arg-card:not(.placed-r):not(.placed-a)').forEach(c=>{c.classList.remove('sel-arg');});
+  if(G.selectedArg){
+    const el=document.getElementById('arg-'+G.selectedArg);
+    if(el)el.classList.add('sel-arg');
+    showToast('Argumento seleccionado → haz clic en la zona donde clasificarlo');
+  }
+}
+
+function dropInZone(zona){
+  if(!G.selectedArg||G.trialDone)return;
+  const t=trials[G.trialIdx];
+  const argId=G.selectedArg;
+  const arg=t.args.find(a=>a.id===argId);
+  G.trialPlaced[zona].push(argId);
+  G.selectedArg=null;
+  const zoneEl=document.getElementById('zone-'+zona+'-items');
+  const card=document.createElement('div');
+  card.className='arg-card placed-'+(zona==='refuta'?'r':'a');
+  card.textContent=arg.text;
+  zoneEl.appendChild(card);
+  const poolCard=document.getElementById('arg-'+argId);
+  if(poolCard)poolCard.style.display='none';
+  const totalPlaced=G.trialPlaced.refuta.length+G.trialPlaced.apoya.length;
+  if(totalPlaced===t.args.length){
+    let correct=0;
+    ['refuta','apoya'].forEach(z=>{G.trialPlaced[z].forEach(id=>{if(t.correctZone[z]&&t.correctZone[z].includes(id))correct++;});});
+    G.trialDone=true;
+    const isGood=correct>=t.args.length-1;
+    if(isGood){addScore(20);unlockRight(t.right);}
+    setProgress(G.trialIdx+1,trials.length);
+    const fb=document.getElementById('trial-fb');
+    document.getElementById('trial-fb-lbl').textContent=isGood?'✓ CLASIFICACIÓN CORRECTA':'↺ REVISA TU RAZONAMIENTO';
+    document.getElementById('trial-fb-txt').textContent=t.feedback;
+    fb.className='fb '+(isGood?'pos':'neg');
+    setTimeout(()=>fb.classList.add('show'),50);
+    document.getElementById('trial-next').classList.add('show');
+  }
+}
+
+function nextTrial(){
+  G.trialIdx++;
+  if(G.trialIdx>=trials.length)showResults();
+  else renderTrial();
+}
+
+/* ━━━━ RESULTS ━━━━ */
+function showResults(){
+  const rights=Array.from(G.rights);
+  const profiles=[
+    {min:70,title:'Docente Hospitalario/a Comprometido/a',desc:'Tu desempeño refleja dominio sólido de los principios de la pedagogía hospitalaria. Sabes articular los derechos del niño con intervenciones educativas concretas y contextualizadas.'},
+    {min:30,title:'Aprendiz en Transición',desc:'Tienes una base conceptual valiosa. Hay áreas donde profundizar, especialmente en la toma de decisiones éticas y la articulación intersectorial. ¡Cada dilema explorado es un paso más!'},
+    {min:0, title:'El Viaje Apenas Comienza',desc:'La pedagogía hospitalaria es un campo apasionante y en permanente construcción. Cada error es una oportunidad de aprendizaje. ¡Regresa e intenta de nuevo!'}
+  ];
+  const p=profiles.find(pr=>G.score>=pr.min);
+  const modeLabel={map:'01 · MAPA',document:'02 · EXPEDIENTE',sort:'03 · PROTOCOLO',trial:'04 · JUICIO'}[G.mode];
+  document.getElementById('res-content').innerHTML=`
+    <p class="res-name">${G.name}</p>
+    <div class="res-score">${G.score}</div>
+    <p class="res-lbl">PUNTOS · MISIÓN ${modeLabel} COMPLETADA</p>
+    <h2 class="res-title">${p.title}</h2>
+    <p class="res-desc">${p.desc}</p>
+    ${rights.length>0?`<div class="res-rights">${rights.map(r=>`<span class="res-right">${r}</span>`).join('')}</div>`:''}
+    <div class="res-btns">
+      <button class="btn-main" onclick="startMode('${G.mode}')">REPETIR MISIÓN</button>
+      <button class="btn-sec" onclick="show('screen-mode')">OTRAS MISIONES</button>
+      <button class="btn-sec" onclick="show('screen-welcome')">INICIO</button>
+    </div>`;
+  show('screen-results');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('player-name').addEventListener('keydown',e=>{if(e.key==='Enter')enterGame();});
+});
+</script>
+</body>
+</html>
